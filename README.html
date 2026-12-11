@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LINKEDIN://DAILY-CYBER-POST-BOT — README</title>
+<style>
+  :root{
+    --bg:#030805; --panel:#06110a; --panel2:#0a1a10; --line:#0f3b1f;
+    --g:#00ff41; --g2:#00c832; --gdim:#0b7a2b; --cyan:#00e5ff; --red:#ff2e4c; --amber:#ffb000;
+    --txt:#b8ffcb; --mute:#5f9c71;
+    --mono:"Cascadia Code","JetBrains Mono","Fira Code",Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--txt);font-family:var(--mono);font-size:14.5px;line-height:1.65;overflow-x:hidden}
+  ::selection{background:var(--g);color:#000}
+  ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-track{background:#020503}::-webkit-scrollbar-thumb{background:var(--gdim);border-radius:4px}
+
+  /* background layers */
+  #matrix{position:fixed;inset:0;z-index:0;opacity:.17;pointer-events:none}
+  .scan{position:fixed;inset:0;z-index:50;pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+  .vignette{position:fixed;inset:0;z-index:49;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75))}
+  .flicker{animation:flicker 6s infinite}
+  @keyframes flicker{0%,97%,100%{opacity:1}97.5%{opacity:.85}98%{opacity:1}98.6%{opacity:.9}}
+
+  /* boot screen */
+  #boot{position:fixed;inset:0;z-index:100;background:#000;padding:40px;color:var(--g);font-size:13px;overflow:hidden;transition:opacity .6s}
+  #boot.hide{opacity:0;pointer-events:none}
+  #boot .skip{position:absolute;bottom:24px;right:30px;color:var(--mute);font-size:12px}
+  .ok{color:var(--g)} .warn{color:var(--amber)} .err{color:var(--red)} .cy{color:var(--cyan)} .mu{color:var(--mute)}
+
+  /* layout */
+  .wrap{position:relative;z-index:2;display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+  nav{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);background:rgba(3,10,6,.88);backdrop-filter:blur(4px);padding:22px 16px;overflow-y:auto}
+  nav .brand{font-size:12px;color:var(--mute);margin-bottom:6px}
+  nav .brand b{color:var(--g);font-size:15px;display:block;letter-spacing:2px;text-shadow:0 0 8px var(--g)}
+  nav .sys{border:1px solid var(--line);padding:10px;margin:16px 0;font-size:11.5px;background:var(--panel)}
+  nav .sys div{display:flex;justify-content:space-between}
+  nav a{display:flex;gap:10px;color:var(--mute);text-decoration:none;padding:7px 10px;border-left:2px solid transparent;font-size:13px;transition:.2s}
+  nav a span{color:var(--gdim)}
+  nav a:hover,nav a.active{color:var(--g);border-left-color:var(--g);background:linear-gradient(90deg,rgba(0,255,65,.1),transparent)}
+  nav a.active span{color:var(--g)}
+  main{padding:0 54px 80px;max-width:1180px}
+
+  /* hero */
+  .hero{min-height:92vh;display:flex;flex-direction:column;justify-content:center;padding-top:30px}
+  .tag{display:inline-block;border:1px solid var(--g);color:var(--g);padding:3px 10px;font-size:11px;letter-spacing:3px;margin-bottom:22px;box-shadow:0 0 12px rgba(0,255,65,.25) inset}
+  .ascii{color:var(--g);font-size:clamp(5px,0.95vw,12.5px);line-height:1.08;white-space:pre;text-shadow:0 0 6px var(--g),0 0 18px rgba(0,255,65,.45);font-weight:700}
+  .glitch{position:relative;font-size:clamp(22px,3.2vw,40px);font-weight:800;color:#eafff0;letter-spacing:4px;margin:26px 0 8px;text-transform:uppercase}
+  .glitch::before,.glitch::after{content:attr(data-t);position:absolute;inset:0;overflow:hidden}
+  .glitch::before{color:var(--cyan);left:2px;clip-path:inset(0 0 60% 0);animation:gl 2.6s infinite linear alternate-reverse}
+  .glitch::after{color:var(--red);left:-2px;clip-path:inset(55% 0 0 0);animation:gl 2.1s infinite linear alternate-reverse}
+  @keyframes gl{0%{transform:translate(0)}20%{transform:translate(-3px,1px)}40%{transform:translate(3px,-1px)}60%{transform:translate(-1px,2px)}80%{transform:translate(2px,-2px)}100%{transform:translate(0)}}
+  .typed{color:var(--g);min-height:24px;font-size:15px}
+  .typed::after{content:"█";animation:blink 1s steps(1) infinite;margin-left:2px}
+  @keyframes blink{50%{opacity:0}}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:38px}
+  .stat{border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));padding:16px;position:relative;overflow:hidden}
+  .stat::after{content:"";position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(0,255,65,.08),transparent);animation:sweep 4s infinite}
+  @keyframes sweep{to{left:160%}}
+  .stat .k{font-size:11px;color:var(--mute);letter-spacing:2px}
+  .stat .v{font-size:24px;color:var(--g);font-weight:700;text-shadow:0 0 10px rgba(0,255,65,.6)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);animation:pulse 1.4s infinite;margin-right:6px}
+  @keyframes pulse{50%{opacity:.25}}
+  .scrolldown{margin-top:44px;color:var(--mute);font-size:12px;animation:bob 2s infinite}
+  @keyframes bob{50%{transform:translateY(6px)}}
+
+  /* sections */
+  section{padding:70px 0 10px;opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+  section.in{opacity:1;transform:none}
+  h2{font-size:24px;color:#eafff0;display:flex;align-items:center;gap:14px;margin-bottom:8px;letter-spacing:1px}
+  h2 .hex{color:#000;background:var(--g);padding:2px 8px;font-size:13px;box-shadow:0 0 14px rgba(0,255,65,.6)}
+  h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--g),transparent)}
+  .sub{color:var(--mute);margin-bottom:26px}
+  h3{color:var(--g);font-size:15px;margin:26px 0 10px;letter-spacing:1px}
+  h3::before{content:"▸ ";color:var(--cyan)}
+  p{margin-bottom:12px}
+  code.i{background:rgba(0,255,65,.08);border:1px solid var(--line);color:var(--g);padding:1px 6px;font-family:var(--mono);font-size:13px}
+
+  /* terminal windows */
+  .term{border:1px solid var(--line);background:#010402;margin:14px 0 18px;box-shadow:0 0 0 1px rgba(0,255,65,.04),0 14px 40px rgba(0,0,0,.6),0 0 30px rgba(0,255,65,.06)}
+  .term .bar{display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0b1d12,#07130b);font-size:11.5px;color:var(--mute)}
+  .term .bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .term .bar i:nth-child(1){background:#ff5f57}.term .bar i:nth-child(2){background:#febc2e}.term .bar i:nth-child(3){background:#28c840}
+  .term .bar .t{margin-left:10px;flex:1}
+  .copy{background:transparent;border:1px solid var(--gdim);color:var(--g);font-family:var(--mono);font-size:11px;padding:2px 10px;cursor:pointer;transition:.2s}
+  .copy:hover{background:var(--g);color:#000;box-shadow:0 0 12px var(--g)}
+  .term pre{padding:16px 18px;overflow-x:auto;color:var(--txt);font-size:13.2px;line-height:1.6;font-family:var(--mono)}
+  .term pre .c{color:var(--mute)} .term pre .p{color:var(--g)} .term pre .s{color:var(--amber)} .term pre .k{color:var(--cyan)}
+
+  /* cards */
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+  .card{border:1px solid var(--line);background:linear-gradient(160deg,var(--panel2),var(--panel));padding:18px;position:relative;transition:.25s;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+  .card:hover{border-color:var(--g);transform:translateY(-3px);box-shadow:0 0 24px rgba(0,255,65,.15)}
+  .card .ic{font-size:11px;color:#000;background:var(--g);display:inline-block;padding:1px 7px;margin-bottom:10px;letter-spacing:1px}
+  .card h4{color:#eafff0;margin-bottom:6px;font-size:14.5px}
+  .card p{color:var(--mute);font-size:13px;margin:0}
+  .card.cy .ic{background:var(--cyan)} .card.am .ic{background:var(--amber)} .card.rd .ic{background:var(--red);color:#fff}
+
+  /* pipeline */
+  .pipe{display:flex;flex-direction:column;gap:0;margin-top:10px;position:relative}
+  .node{display:grid;grid-template-columns:60px 1fr;align-items:stretch}
+  .node .rail{position:relative;display:flex;justify-content:center}
+  .node .rail::before{content:"";position:absolute;top:0;bottom:0;width:2px;background:linear-gradient(var(--g),var(--gdim))}
+  .node:last-child .rail::before{bottom:50%}
+  .node:first-child .rail::before{top:50%}
+  .node .rail b{position:relative;z-index:1;align-self:center;width:34px;height:34px;border:2px solid var(--g);background:#000;color:var(--g);display:grid;place-items:center;font-size:12px;box-shadow:0 0 14px rgba(0,255,65,.5)}
+  .node.on .rail b{background:var(--g);color:#000}
+  .node .box{margin:7px 0;border:1px solid var(--line);background:var(--panel);padding:12px 16px;transition:.3s}
+  .node.on .box{border-color:var(--g);box-shadow:0 0 18px rgba(0,255,65,.18)}
+  .node .box h5{color:#eafff0;font-size:14px}
+  .node .box p{color:var(--mute);font-size:12.5px;margin:0}
+  .packet{position:absolute;left:29px;width:4px;height:18px;background:var(--g);box-shadow:0 0 12px var(--g),0 0 24px var(--g);border-radius:2px;z-index:2;transform:translateX(-50%)}
+
+  /* tables */
+  table{width:100%;border-collapse:collapse;margin:10px 0 18px;font-size:13px}
+  th{background:var(--g);color:#000;text-align:left;padding:8px 12px;letter-spacing:1px;font-size:12px}
+  td{border-bottom:1px solid var(--line);padding:9px 12px;vertical-align:top}
+  tr:hover td{background:rgba(0,255,65,.05)}
+  td:first-child{color:var(--g)}
+
+  /* steps */
+  .step{border-left:2px solid var(--line);padding:4px 0 4px 22px;margin:0 0 22px 8px;position:relative}
+  .step::before{content:attr(data-n);position:absolute;left:-17px;top:0;width:32px;height:32px;background:#000;border:2px solid var(--g);color:var(--g);display:grid;place-items:center;font-size:11px;box-shadow:0 0 12px rgba(0,255,65,.4)}
+  .step h4{color:#eafff0;font-size:15px;margin:2px 0 6px 18px}
+  .step > p{margin-left:18px;color:var(--mute)}
+
+  .alert{border:1px solid;padding:12px 16px;margin:14px 0;font-size:13px;display:flex;gap:12px}
+  .alert b{white-space:nowrap}
+  .alert.w{border-color:var(--amber);color:#ffd98a;background:rgba(255,176,0,.06)}
+  .alert.d{border-color:var(--red);color:#ffb3bf;background:rgba(255,46,76,.06)}
+  .alert.i{border-color:var(--cyan);color:#b3f6ff;background:rgba(0,229,255,.05)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+  .chip{border:1px solid var(--gdim);padding:3px 10px;font-size:12px;color:var(--g);background:rgba(0,255,65,.05)}
+  .never{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .never div{border:1px solid rgba(255,46,76,.35);padding:8px 12px;color:#ffb3bf;font-size:13px;background:rgba(255,46,76,.04)}
+  .never div::before{content:"✗ ";color:var(--red);font-weight:700}
+
+  /* tree */
+  .tree .f{color:#eafff0} .tree .d{color:var(--cyan)} .tree .n{color:var(--mute)}
+
+  footer{border-top:1px solid var(--line);margin-top:80px;padding:30px 0;color:var(--mute);font-size:12px;text-align:center}
+  footer b{color:var(--g)}
+  .toast{position:fixed;bottom:26px;right:26px;z-index:120;background:#000;border:1px solid var(--g);color:var(--g);padding:10px 16px;font-size:12px;box-shadow:0 0 20px rgba(0,255,65,.4);transform:translateY(80px);opacity:0;transition:.3s}
+  .toast.show{transform:none;opacity:1}
+
+  @media (max-width:980px){.wrap{grid-template-columns:1fr}nav{display:none}main{padding:0 20px 60px}.stats,.g3,.g2,.never{grid-template-columns:1fr 1fr}}
+  @media (max-width:600px){.stats,.g3,.g2,.never{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="flicker">
+
+<canvas id="matrix"></canvas>
+<div class="scan"></div><div class="vignette"></div>
+
+<!-- BOOT SEQUENCE -->
+<div id="boot"><div id="bootlog"></div><div class="skip">[ click / press any key to skip ]</div></div>
+
+<div class="wrap">
+  <nav>
+    <div class="brand">root@localhost<b>LINKEDIN_BOT</b></div>
+    <div class="sys">
+      <div><span class="mu">STATUS</span><span><span class="dot"></span>ARMED</span></div>
+      <div><span class="mu">NEXT RUN</span><span class="ok">06:00</span></div>
+      <div><span class="mu">COUNTDOWN</span><span class="cy" id="cd">--:--:--</span></div>
+      <div><span class="mu">RUNTIME</span><span class="ok">LOCAL</span></div>
+    </div>
+    <a href="#how"><span>0x01</span>How it works</a>
+    <a href="#fs"><span>0x02</span>File system</a>
+    <a href="#req"><span>0x03</span>Requirements</a>
+    <a href="#install"><span>0x04</span>Installation</a>
+    <a href="#test"><span>0x05</span>Test run</a>
+    <a href="#schedule"><span>0x06</span>06:00 schedule</a>
+    <a href="#engine"><span>0x07</span>Content engine</a>
+    <a href="#logs"><span>0x08</span>Logs &amp; history</a>
+    <a href="#custom"><span>0x09</span>Customize</a>
+    <a href="#trouble"><span>0x0A</span>Troubleshooting</a>
+    <a href="#kill"><span>0x0B</span>Kill switch</a>
+    <a href="#rules"><span>0x0C</span>Rules of engagement</a>
+  </nav>
+
+  <main>
+    <!-- HERO -->
+    <div class="hero">
+      <div><span class="tag">// AUTONOMOUS · AGENT · README</span></div>
+<div class="ascii">██╗     ██╗███╗   ██╗██╗  ██╗███████╗██████╗ ██╗███╗   ██╗    ██████╗  ██████╗ ████████╗
+██║     ██║████╗  ██║██║ ██╔╝██╔════╝██╔══██╗██║████╗  ██║    ██╔══██╗██╔═══██╗╚══██╔══╝
+██║     ██║██╔██╗ ██║█████╔╝ █████╗  ██║  ██║██║██╔██╗ ██║    ██████╔╝██║   ██║   ██║
+██║     ██║██║╚██╗██║██╔═██╗ ██╔══╝  ██║  ██║██║██║╚██╗██║    ██╔══██╗██║   ██║   ██║
+███████╗██║██║ ╚████║██║  ██╗███████╗██████╔╝██║██║ ╚████║    ██████╔╝╚██████╔╝   ██║
+╚══════╝╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝╚══════╝╚═════╝ ╚═╝╚═╝  ╚═══╝    ╚═════╝  ╚═════╝    ╚═╝</div>
+      <div class="glitch" data-t="Daily Cyber Post Agent">Daily Cyber Post Agent</div>
+      <div class="typed" id="typed"></div>
+      <div class="stats">
+        <div class="stat"><div class="k">TRIGGER</div><div class="v">06:00</div></div>
+        <div class="stat"><div class="k">MODULES</div><div class="v">6</div></div>
+        <div class="stat"><div class="k">REPEATS</div><div class="v">0</div></div>
+        <div class="stat"><div class="k">MANUAL WORK</div><div class="v">0%</div></div>
+      </div>
+      <div class="scrolldown">▼ scroll to decrypt documentation ▼</div>
+    </div>
+
+    <!-- 0x01 -->
+    <section id="how">
+      <h2><span class="hex">0x01</span>HOW IT WORKS</h2>
+      <p class="sub">Every morning the attack chain runs end-to-end on this machine. No cloud. No human.</p>
+      <div class="pipe" id="pipe">
+        <div class="node"><div class="rail"><b>T0</b></div><div class="box"><h5>06:00 · Windows Task Scheduler fires</h5><p>Launches <code class="i">run-daily-post.ps1</code></p></div></div>
+        <div class="node"><div class="rail"><b>01</b></div><div class="box"><h5>Antigravity agent boots</h5><p><code class="i">agy.exe --print</code> loads <code class="i">SKILL.md</code></p></div></div>
+        <div class="node"><div class="rail"><b>02</b></div><div class="box"><h5>Already posted today?</h5><p>Reads <code class="i">post-history.json</code> → if yes, exit. No double posts.</p></div></div>
+        <div class="node"><div class="rail"><b>03</b></div><div class="box"><h5>Pick category</h5><p>Rotates Cyber ⇄ AI · never same as yesterday</p></div></div>
+        <div class="node"><div class="rail"><b>04</b></div><div class="box"><h5>Research &amp; verify</h5><p>Live web intel · 2+ trusted sources · no invented numbers</p></div></div>
+        <div class="node"><div class="rail"><b>05</b></div><div class="box"><h5>No-repeat scan</h5><p>Topic, fact, story, hook &amp; image style compared to full history</p></div></div>
+        <div class="node"><div class="rail"><b>06</b></div><div class="box"><h5>Write the post</h5><p>Hook · body · takeaway · question · source · #hashtags</p></div></div>
+        <div class="node"><div class="rail"><b>07</b></div><div class="box"><h5>Generate matching image</h5><p>Saved to <code class="i">images/YYYY-MM-DD.png</code></p></div></div>
+        <div class="node"><div class="rail"><b>08</b></div><div class="box"><h5>Chrome → LinkedIn → POST</h5><p>Start a post · attach image · paste text · publish</p></div></div>
+        <div class="node"><div class="rail"><b>09</b></div><div class="box"><h5>Verify on activity page</h5><p>Confirms the post is live on <code class="i">/recent-activity/all/</code></p></div></div>
+        <div class="node"><div class="rail"><b>✔</b></div><div class="box"><h5>Log to history</h5><p>Entry appended · agent sleeps until tomorrow</p></div></div>
+        <div class="packet" id="packet"></div>
+      </div>
+    </section>
+
+    <!-- 0x02 -->
+    <section id="fs">
+      <h2><span class="hex">0x02</span>FILE SYSTEM MAP</h2>
+      <p class="sub">Everything lives in one folder on your Desktop.</p>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span class="t">tree /f linkedin-daily-post</span></div>
+<pre class="tree"><span class="d">C:\Users\ELCOT\Desktop\linkedin-daily-post\</span>
+│
+├── <span class="f">README.html</span>          <span class="n">◀ you are here</span>
+├── <span class="f">README.md</span>            <span class="n">◀ same docs, plain markdown</span>
+├── <span class="f">SKILL.md</span>             <span class="n">◀ THE BRAIN — instructions the AI follows</span>
+├── <span class="f">post-history.json</span>    <span class="n">◀ MEMORY — every post ever made</span>
+├── <span class="f">run-daily-post.ps1</span>   <span class="n">◀ LAUNCHER — starts Antigravity</span>
+├── <span class="f">setup-6am-task.ps1</span>   <span class="n">◀ INSTALLER — registers 06:00 task</span>
+│
+├── <span class="d">images\</span>              <span class="n">◀ 2026-12-12.png, 2026-12-13.png …</span>
+└── <span class="d">logs\</span>                <span class="n">◀ one log per run</span></pre></div>
+    </section>
+
+    <!-- 0x03 -->
+    <section id="req">
+      <h2><span class="hex">0x03</span>REQUIREMENTS</h2>
+      <p class="sub">Pre-flight checklist before arming the agent.</p>
+      <div class="grid g3">
+        <div class="card"><span class="ic">OS</span><h4>Windows 10 / 11</h4><p>Task Scheduler + PowerShell built in.</p></div>
+        <div class="card"><span class="ic">AGENT</span><h4>Google Antigravity</h4><p>Installed and signed in.</p></div>
+        <div class="card"><span class="ic">CLI</span><h4>agy.exe</h4><p><code class="i">C:\Users\ELCOT\.gemini\bin\agy.exe</code></p></div>
+        <div class="card cy"><span class="ic">BROWSER</span><h4>Google Chrome</h4><p>The agent drives your real Chrome.</p></div>
+        <div class="card cy"><span class="ic">SESSION</span><h4>LinkedIn logged in</h4><p>"Remember me" ticked. Never log out.</p></div>
+        <div class="card am"><span class="ic">POWER</span><h4>PC always ON</h4><p>Windows user signed in. Lock screen is OK.</p></div>
+      </div>
+    </section>
+
+    <!-- 0x04 -->
+    <section id="install">
+      <h2><span class="hex">0x04</span>INSTALLATION</h2>
+      <p class="sub">Open <b>PowerShell</b> and execute each block in order.</p>
+
+      <div class="step" data-n="01"><h4>Verify the Antigravity CLI</h4><p>Should print the help menu. If not signed in, run login.</p>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span class="t">PowerShell</span><button class="copy">COPY</button></div>
+<pre><span class="c"># check the CLI</span>
+<span class="p">&amp;</span> <span class="s">"C:\Users\ELCOT\.gemini\bin\agy.exe"</span> --help
+
+<span class="c"># sign in if asked</span>
+<span class="p">&amp;</span> <span class="s">"C:\Users\ELCOT\.gemini\bin\agy.exe"</span> login</pre></div></div>
+
+      <div class="step" data-n="02"><h4>Log in to LinkedIn in Chrome</h4><p>Open <code class="i">https://www.linkedin.com/feed/</code>, log in, tick "Remember me", and stay logged in.</p>
+      <div class="alert w"><b>[!] NOTE</b><span>The agent NEVER types your password. If LinkedIn shows a login page or CAPTCHA it stops and logs <code class="i">failed-login</code>.</span></div></div>
+
+      <div class="step" data-n="03"><h4>Place the folder</h4><p>Must be at <code class="i">C:\Users\ELCOT\Desktop\linkedin-daily-post\</code>. If you move it, update the paths in <code class="i">run-daily-post.ps1</code>, <code class="i">setup-6am-task.ps1</code> and <code class="i">SKILL.md</code>.</p></div>
+
+      <div class="step" data-n="04"><h4>Stop the PC from sleeping</h4><p>The screen can turn off — the PC must stay awake.</p>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span class="t">PowerShell</span><button class="copy">COPY</button></div>
+<pre>powercfg /change standby-timeout-ac 0
+powercfg /change hibernate-timeout-ac 0</pre></div></div>
+
+      <div class="step" data-n="05"><h4>Allow PowerShell scripts (one time)</h4><p></p>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span class="t">PowerShell</span><button class="copy">COPY</button></div>
+<pre>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</pre></div></div>
+    </section>
+
+    <!-- 0x05 -->
+    <section id="test">
+      <h2><span class="hex">0x05</span>TEST RUN</h2>
+      <p class="sub">Fire the payload once by hand before arming the schedule.</p>
+      <div class="alert d"><b>[!] LIVE FIRE</b><span>This publishes a REAL post on your LinkedIn profile.</span></div>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span class="t">PowerShell — manual trigger</span><button class="copy">COPY</button></div>
+<pre>powershell -ExecutionPolicy Bypass -File <span class="s">"C:\Users\ELCOT\Desktop\linkedin-daily-post\run-daily-post.ps1"</span></pre></div>
+      <h3>Verify the hit</h3>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span class="t">checklist</span></div>
+<pre><span class="p">[✓]</span> images\&lt;today&gt;.png        image created
+<span class="p">[✓]</span> logs\&lt;today&gt;.log          run finished, no error
+<span class="p">[✓]</span> post-history.json         new entry  <span class="s">"status": "posted"</span>
+<span class="p">[✓]</span> <span class="k">linkedin.com/in/yogeshwaran-tl/recent-activity/all/</span>   post at the top</pre></div>
+      <h3>Or watch it live inside the Antigravity app</h3>
+      <p>Open the <b>Agent</b> chat and paste:</p>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span class="t">Antigravity · Agent chat</span><button class="copy">COPY</button></div>
+<pre>Read and follow every step of C:\Users\ELCOT\Desktop\linkedin-daily-post\SKILL.md.
+Open Google Chrome and publish today's LinkedIn post with its generated image.</pre></div>
+    </section>
+
+    <!-- 0x06 -->
+    <section id="schedule">
+      <h2><span class="hex">0x06</span>ARM THE 06:00 SCHEDULE</h2>
+      <p class="sub">Register the daily trigger in Windows Task Scheduler.</p>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span class="t">PowerShell — arm</span><button class="copy">COPY</button></div>
+<pre>powershell -ExecutionPolicy Bypass -File <span class="s">"C:\Users\ELCOT\Desktop\linkedin-daily-post\setup-6am-task.ps1"</span></pre></div>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span class="t">PowerShell — verify</span><button class="copy">COPY</button></div>
+<pre>Get-ScheduledTask -TaskName <span class="s">"LinkedIn Daily Post (Antigravity)"</span> | Get-ScheduledTaskInfo</pre></div>
+      <table>
+        <tr><th>SETTING</th><th>VALUE</th><th>WHY</th></tr>
+        <tr><td>Trigger</td><td>Daily · 06:00</td><td>Morning post</td></tr>
+        <tr><td>Run as</td><td>Your user · interactive</td><td>Chrome opens with your LinkedIn session</td></tr>
+        <tr><td>Start when available</td><td>ON</td><td>Missed run fires as soon as possible</td></tr>
+        <tr><td>Wake to run</td><td>ON</td><td>Wakes the PC if sleeping</td></tr>
+        <tr><td>Time limit</td><td>1 hour</td><td>Kills a stuck run</td></tr>
+      </table>
+    </section>
+
+    <!-- 0x07 -->
+    <section id="engine">
+      <h2><span class="hex">0x07</span>CONTENT ENGINE</h2>
+      <p class="sub">Six payload modules, rotated daily.</p>
+      <div class="grid g3">
+        <div class="card"><span class="ic">CYBER-NEWS</span><h4>Security news</h4><p>Real story, last 48h, confirmed by 2+ sources.</p></div>
+        <div class="card cy"><span class="ic">AI-NEWS</span><h4>AI news</h4><p>Launches, research, policy — last 48h.</p></div>
+        <div class="card"><span class="ic">CYBER-FACT</span><h4>Security fact</h4><p>Verified statistic (DBIR, IBM, ENISA…).</p></div>
+        <div class="card cy"><span class="ic">AI-FACT</span><h4>AI fact</h4><p>Verified statistic (Stanford AI Index…).</p></div>
+        <div class="card"><span class="ic">CYBER-TIP</span><h4>Security lesson</h4><p>Phishing, MFA, zero trust, ransomware, OWASP…</p></div>
+        <div class="card cy"><span class="ic">AI-INSIGHT</span><h4>AI explainer</h4><p>LLMs, AI in security, ethics, prompting…</p></div>
+      </div>
+      <h3>Anti-repeat protocol</h3>
+      <div class="never">
+        <div>same news story / CVE / announcement</div><div>same fact or statistic</div>
+        <div>same sub-topic within 60 days</div><div>same opening line as last 30 posts</div>
+        <div>same image style as last 3 posts</div><div>same category as yesterday</div>
+      </div>
+      <h3>Post anatomy</h3>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span class="t">post.template</span></div>
+<pre><span class="k">HOOK</span>      one punchy line that stops the scroll
+<span class="k">BODY</span>      120–220 words · short paragraphs
+<span class="k">TAKEAWAY</span>  one practical action
+<span class="k">QUESTION</span>  invite comments
+<span class="k">SOURCE</span>    https://…
+<span class="k">#TAGS</span>     3–5 hashtags
+<span class="k">[IMAGE]</span>   1200×1200 · matches the topic · no logos, no faces</pre></div>
+      <h3>Image styles (rotating)</h3>
+      <div class="chips"><span class="chip">dark neon cyber</span><span class="chip">flat illustration</span><span class="chip">isometric 3D</span><span class="chip">blue hologram</span><span class="chip">minimal gradient</span><span class="chip">photo-style tech</span><span class="chip">blueprint line-art</span><span class="chip">glassmorphism</span></div>
+    </section>
+
+    <!-- 0x08 -->
+    <section id="logs">
+      <h2><span class="hex">0x08</span>LOGS &amp; HISTORY</h2>
+      <p class="sub">Every run leaves a trace.</p>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span class="t">PowerShell</span><button class="copy">COPY</button></div>
+<pre><span class="c"># today's log</span>
+Get-Content <span class="s">"C:\Users\ELCOT\Desktop\linkedin-daily-post\logs\$(Get-Date -Format yyyy-MM-dd).log"</span>
+
+<span class="c"># full history</span>
+Get-Content <span class="s">"C:\Users\ELCOT\Desktop\linkedin-daily-post\post-history.json"</span></pre></div>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span class="t">post-history.json · entry</span></div>
+<pre>{
+  <span class="k">"date"</span>:        <span class="s">"2026-12-13"</span>,
+  <span class="k">"time"</span>:        <span class="s">"06:04"</span>,
+  <span class="k">"category"</span>:    <span class="s">"cyber-news"</span>,
+  <span class="k">"topic"</span>:       <span class="s">"Short description of the exact topic"</span>,
+  <span class="k">"keywords"</span>:    [<span class="s">"ransomware"</span>, <span class="s">"healthcare"</span>],
+  <span class="k">"hook"</span>:        <span class="s">"First line of the post"</span>,
+  <span class="k">"source_url"</span>:  <span class="s">"https://..."</span>,
+  <span class="k">"image_file"</span>:  <span class="s">"images/2026-12-13.png"</span>,
+  <span class="k">"image_style"</span>: <span class="s">"isometric 3D"</span>,
+  <span class="k">"post_url"</span>:    <span class="s">"https://www.linkedin.com/feed/update/..."</span>,
+  <span class="k">"status"</span>:      <span class="p">"posted"</span>
+}</pre></div>
+      <table>
+        <tr><th>STATUS</th><th>MEANING</th></tr>
+        <tr><td>posted</td><td>Success ✔</td></tr>
+        <tr><td>failed-login</td><td>LinkedIn wanted login / CAPTCHA → log in manually once</td></tr>
+        <tr><td>failed</td><td>Something broke → read the log</td></tr>
+      </table>
+      <div class="alert w"><b>[!] NEVER DELETE</b><span><code class="i">post-history.json</code> is the agent's memory. Without it, topics can repeat.</span></div>
+    </section>
+
+    <!-- 0x09 -->
+    <section id="custom">
+      <h2><span class="hex">0x09</span>CUSTOMIZE</h2>
+      <p class="sub">Tune the agent.</p>
+      <table>
+        <tr><th>CHANGE</th><th>EDIT</th></tr>
+        <tr><td>Post time</td><td><code class="i">setup-6am-task.ps1</code> → <code class="i">-At 6:00AM</code> → run it again</td></tr>
+        <tr><td>Topics / categories</td><td><code class="i">SKILL.md</code> → Step 1</td></tr>
+        <tr><td>Trusted sources</td><td><code class="i">SKILL.md</code> → Step 2</td></tr>
+        <tr><td>Length / tone / hashtags</td><td><code class="i">SKILL.md</code> → Step 3</td></tr>
+        <tr><td>Image styles / size</td><td><code class="i">SKILL.md</code> → Step 4</td></tr>
+        <tr><td>LinkedIn profile URL</td><td><code class="i">SKILL.md</code> → Step 5</td></tr>
+        <tr><td>Max run time</td><td><code class="i">run-daily-post.ps1</code> → <code class="i">--print-timeout 45m</code></td></tr>
+      </table>
+    </section>
+
+    <!-- 0x0A -->
+    <section id="trouble">
+      <h2><span class="hex">0x0A</span>TROUBLESHOOTING</h2>
+      <p class="sub">Known failure modes and fixes.</p>
+      <div class="grid g2">
+        <div class="card rd"><span class="ic">ERR</span><h4>Nothing happened at 06:00</h4><p>PC off / asleep / signed out. Check <code class="i">Get-ScheduledTaskInfo</code> — LastTaskResult 0 = OK.</p></div>
+        <div class="card rd"><span class="ic">ERR</span><h4>status = failed-login</h4><p>Open Chrome, log in to LinkedIn with "Remember me". Next run works.</p></div>
+        <div class="card rd"><span class="ic">ERR</span><h4>Too many windows opening</h4><p>Stop the run (0x0B). Keep ONE Chrome window with LinkedIn open. Test once inside the Antigravity app to watch it.</p></div>
+        <div class="card rd"><span class="ic">ERR</span><h4>Posted twice</h4><p>Step 0 prevents it. Make sure <code class="i">post-history.json</code> is valid JSON and not deleted.</p></div>
+        <div class="card rd"><span class="ic">ERR</span><h4>agy not found / not logged in</h4><p>Run <code class="i">agy.exe login</code>.</p></div>
+        <div class="card rd"><span class="ic">ERR</span><h4>Run stuck</h4><p>Auto-killed after 1 hour. Read <code class="i">logs\&lt;today&gt;.log</code>.</p></div>
+      </div>
+    </section>
+
+    <!-- 0x0B -->
+    <section id="kill">
+      <h2><span class="hex">0x0B</span>KILL SWITCH</h2>
+      <p class="sub">Abort, pause, resume or remove.</p>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span class="t">PowerShell — control</span><button class="copy">COPY</button></div>
+<pre><span class="c"># ■ stop a run happening right now</span>
+Get-Process agy -ErrorAction SilentlyContinue | Stop-Process -Force
+
+<span class="c"># ■ pause the daily schedule</span>
+Disable-ScheduledTask -TaskName <span class="s">"LinkedIn Daily Post (Antigravity)"</span>
+
+<span class="c"># ▶ resume</span>
+Enable-ScheduledTask  -TaskName <span class="s">"LinkedIn Daily Post (Antigravity)"</span>
+
+<span class="c"># ✖ remove completely</span>
+Unregister-ScheduledTask -TaskName <span class="s">"LinkedIn Daily Post (Antigravity)"</span> -Confirm:$false</pre></div>
+      <div class="alert i"><b>[i] INFO</b><span><code class="i">Stop-Process agy</code> also closes any Antigravity CLI session you opened yourself.</span></div>
+    </section>
+
+    <!-- 0x0C -->
+    <section id="rules">
+      <h2><span class="hex">0x0C</span>RULES OF ENGAGEMENT</h2>
+      <p class="sub">Read before arming.</p>
+      <div class="alert d"><b>[!] ToS</b><span>LinkedIn's User Agreement does not allow bots or automation on accounts. Daily automated posting can get the account restricted. The official LinkedIn Share API is the approved route.</span></div>
+      <div class="alert w"><b>[!] PERMS</b><span>Runs with <code class="i">--dangerously-skip-permissions</code> so it can work unattended — the agent acts on this PC without asking. Keep <code class="i">SKILL.md</code> trusted.</span></div>
+      <div class="alert i"><b>[i] REVIEW</b><span>AI can make mistakes. Read your posts now and then.</span></div>
+      <h3>The agent will never</h3>
+      <div class="never">
+        <div>type or store your password</div><div>like / comment / message / connect</div>
+        <div>invent facts, CVEs or statistics</div><div>share exploit code or attack steps</div>
+        <div>name or shame private individuals</div><div>post political or promo content</div>
+        <div>copy article text</div><div>post twice on the same day</div>
+      </div>
+    </section>
+
+    <footer>
+      <span class="p">root@linkedin-bot:~$</span> ./run --daily --time 06:00<br>
+      <b>[ OK ]</b> agent armed · see you tomorrow morning<br><br>
+      SKILL: linkedin-daily-post · POWERED BY ANTIGRAVITY AI · 100% LOCAL
+    </footer>
+  </main>
+</div>
+
+<div class="toast" id="toast">[✓] copied to clipboard</div>
+
+<script>
+/* ---------- matrix rain ---------- */
+const cv=document.getElementById('matrix'),cx=cv.getContext('2d');
+let cols,drops;const chars='アイウエオカキクケコサシスセソ0123456789ABCDEF<>/{}[]#$%&*';
+function size(){cv.width=innerWidth;cv.height=innerHeight;cols=Math.floor(cv.width/16);drops=Array(cols).fill(0).map(()=>Math.random()*-50)}
+size();addEventListener('resize',size);
+setInterval(()=>{cx.fillStyle='rgba(3,8,5,.08)';cx.fillRect(0,0,cv.width,cv.height);cx.font='15px monospace';
+  drops.forEach((y,i)=>{cx.fillStyle=Math.random()>.975?'#eaffef':'#00ff41';cx.fillText(chars[Math.random()*chars.length|0],i*16,y*16);
+  drops[i]=(y*16>cv.height&&Math.random()>.975)?0:y+1})},50);
+
+/* ---------- boot sequence ---------- */
+const boot=document.getElementById('boot'),bl=document.getElementById('bootlog');
+const lines=[
+ ['mu','LNKBOT BIOS v6.0.0 — (c) local machine'],['mu','----------------------------------------------'],
+ ['ok','[ OK ] Mounting C:\\Users\\ELCOT\\Desktop\\linkedin-daily-post'],
+ ['ok','[ OK ] Loading SKILL.md ............................ 7 steps'],
+ ['ok','[ OK ] Reading post-history.json ................... memory online'],
+ ['ok','[ OK ] Antigravity CLI agy.exe ..................... found'],
+ ['ok','[ OK ] Chrome session .............................. linkedin.com'],
+ ['cy','[ .. ] Arming scheduler trigger @ 06:00 ............ done'],
+ ['warn','[WARN] Rules of engagement loaded — read section 0x0C'],
+ ['ok','[ OK ] Decrypting documentation ...'],['g','ACCESS GRANTED_']];
+let li=0,done=false;
+function nextLine(){if(done)return;if(li>=lines.length){setTimeout(endBoot,500);return}
+ const d=document.createElement('div');d.className=lines[li][0];d.textContent=lines[li][1];bl.appendChild(d);li++;setTimeout(nextLine,110+Math.random()*140)}
+function endBoot(){if(done)return;done=true;boot.classList.add('hide');setTimeout(()=>boot.remove(),700);typeLoop()}
+nextLine();addEventListener('keydown',endBoot,{once:true});boot.addEventListener('click',endBoot);
+
+/* ---------- typed tagline ---------- */
+const msgs=['> wakes up at 06:00 every day','> researches cybersecurity & AI intel','> forges a matching image','> drops a fresh post on LinkedIn','> never repeats. never sleeps. 100% local.'];
+const ty=document.getElementById('typed');let mi=0,ci=0,del=false,started=false;
+function typeLoop(){if(started)return;started=true;(function t(){const m=msgs[mi];ty.textContent=m.slice(0,ci);
+ if(!del&&ci<m.length){ci++;setTimeout(t,45)}else if(!del){del=true;setTimeout(t,1600)}
+ else if(ci>0){ci--;setTimeout(t,18)}else{del=false;mi=(mi+1)%msgs.length;setTimeout(t,300)}})()}
+
+/* ---------- countdown to 06:00 ---------- */
+const cd=document.getElementById('cd');
+function tick(){const n=new Date(),t=new Date(n);t.setHours(6,0,0,0);if(t<=n)t.setDate(t.getDate()+1);
+ let s=Math.floor((t-n)/1000);const h=String(Math.floor(s/3600)).padStart(2,'0');s%=3600;
+ cd.textContent=h+':'+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+tick();setInterval(tick,1000);
+
+/* ---------- reveal + active nav ---------- */
+const secs=[...document.querySelectorAll('section')],links=[...document.querySelectorAll('nav a')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');
+ links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}}),{threshold:.15});
+secs.forEach(s=>io.observe(s));
+
+/* ---------- pipeline packet animation ---------- */
+const nodes=[...document.querySelectorAll('#pipe .node')],pk=document.getElementById('packet');let ni=0;
+setInterval(()=>{nodes.forEach(n=>n.classList.remove('on'));const n=nodes[ni];n.classList.add('on');
+ pk.style.top=(n.offsetTop+n.offsetHeight/2-9)+'px';pk.style.transition='top .5s';ni=(ni+1)%nodes.length},900);
+
+/* ---------- copy buttons ---------- */
+const toast=document.getElementById('toast');
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{
+ const txt=b.closest('.term').querySelector('pre').innerText;
+ const done=()=>{toast.classList.add('show');b.textContent='COPIED';setTimeout(()=>{toast.classList.remove('show');b.textContent='COPY'},1500)};
+ if(navigator.clipboard)navigator.clipboard.writeText(txt).then(done,()=>{fallback(txt);done()});else{fallback(txt);done()}}));
+function fallback(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
+</script>
+</body>
+</html>
