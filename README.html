@@ -18,7 +18,19 @@
   ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-track{background:#020503}::-webkit-scrollbar-thumb{background:var(--gdim);border-radius:4px}
 
   /* background layers */
-  #matrix{position:fixed;inset:0;z-index:0;opacity:.17;pointer-events:none}
+  /* live CMD terminal running in the background (cmd "color A" = bright green on black) */
+  #bgterm{position:fixed;inset:0;z-index:0;background:#000;color:#16C60C;font-family:Consolas,"Lucida Console","Courier New",monospace;
+    font-size:15px;line-height:1.35;padding:14px 18px;overflow:hidden;white-space:pre-wrap;word-break:break-all;
+    opacity:.32;pointer-events:none;transition:opacity .4s;text-shadow:0 0 4px rgba(22,198,12,.7)}
+  #bgterm .cur{background:#16C60C;color:#000;animation:blink 1s steps(1) infinite}
+  #bgterm .hl{color:#3BFF2E}
+  #bgterm .wr{color:#F9F1A5} #bgterm .er{color:#E74856}
+  body.live #bgterm{opacity:1;z-index:90;pointer-events:auto}
+  body.live .scan{z-index:91}
+  #livebtn{position:fixed;top:16px;right:20px;z-index:95;background:#000;border:1px solid var(--g);color:var(--g);font-family:var(--mono);
+    font-size:12px;padding:7px 14px;cursor:pointer;letter-spacing:1px;box-shadow:0 0 14px rgba(0,255,65,.35)}
+  #livebtn:hover{background:var(--g);color:#000}
+  body.live main, body.live nav{visibility:hidden}
   .scan{position:fixed;inset:0;z-index:50;pointer-events:none;
     background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
   .vignette{position:fixed;inset:0;z-index:49;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75))}
@@ -42,7 +54,7 @@
   nav a span{color:var(--gdim)}
   nav a:hover,nav a.active{color:var(--g);border-left-color:var(--g);background:linear-gradient(90deg,rgba(0,255,65,.1),transparent)}
   nav a.active span{color:var(--g)}
-  main{padding:0 54px 80px;max-width:1180px}
+  main{padding:0 54px 80px;max-width:1180px;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.4))}
 
   /* hero */
   .hero{min-height:92vh;display:flex;flex-direction:column;justify-content:center;padding-top:30px}
@@ -154,7 +166,8 @@
 </head>
 <body class="flicker">
 
-<canvas id="matrix"></canvas>
+<div id="bgterm"></div>
+<button id="livebtn" title="Show the live terminal full screen (F2 / Esc)">▶ LIVE TERMINAL [F2]</button>
 <div class="scan"></div><div class="vignette"></div>
 
 <!-- BOOT SEQUENCE -->
@@ -462,14 +475,91 @@ Unregister-ScheduledTask -TaskName <span class="s">"LinkedIn Daily Post (Antigra
 <div class="toast" id="toast">[✓] copied to clipboard</div>
 
 <script>
-/* ---------- matrix rain ---------- */
-const cv=document.getElementById('matrix'),cx=cv.getContext('2d');
-let cols,drops;const chars='アイウエオカキクケコサシスセソ0123456789ABCDEF<>/{}[]#$%&*';
-function size(){cv.width=innerWidth;cv.height=innerHeight;cols=Math.floor(cv.width/16);drops=Array(cols).fill(0).map(()=>Math.random()*-50)}
-size();addEventListener('resize',size);
-setInterval(()=>{cx.fillStyle='rgba(3,8,5,.08)';cx.fillRect(0,0,cv.width,cv.height);cx.font='15px monospace';
-  drops.forEach((y,i)=>{cx.fillStyle=Math.random()>.975?'#eaffef':'#00ff41';cx.fillText(chars[Math.random()*chars.length|0],i*16,y*16);
-  drops[i]=(y*16>cv.height&&Math.random()>.975)?0:y+1})},50);
+/* ---------- live CMD terminal (color A) ---------- */
+const T=document.getElementById('bgterm');
+const PROMPT='C:\\Users\\ELCOT\\Desktop\\linkedin-daily-post>';
+const today=()=>new Date().toISOString().slice(0,10);
+const now=()=>new Date().toTimeString().slice(0,8);
+/* each block: [command, [output lines]]  — output prefix: ! = highlight, ? = warning */
+const SCRIPT=()=>[
+ ['color A',[]],
+ ['title LINKEDIN_DAILY_POST_AGENT',[]],
+ ['ver',['','Microsoft Windows [Version 10.0.26300]','']],
+ ['schtasks /query /tn "LinkedIn Daily Post (Antigravity)"',[
+  '','Folder: \\','TaskName                                 Next Run Time          Status',
+  '======================================== ====================== ===============',
+  'LinkedIn Daily Post (Antigravity)        '+today()+' 06:00:00    Ready','']],
+ ['dir /b',['README.html','README.md','SKILL.md','images','logs','post-history.json','run-daily-post.ps1','setup-6am-task.ps1','']],
+ ['type post-history.json | find /c "posted"',['0','']],
+ ['powershell -ExecutionPolicy Bypass -File run-daily-post.ps1',[
+  '','=== Run started '+today()+' '+now()+' ===',
+  '[agy] loading skill ........ SKILL.md',
+  '[agy] step 0  history check  -> not posted today',
+  '[agy] step 1  category       -> cyber-news (rotation)',
+  '[agy] step 2  web search     -> "cybersecurity news last 48 hours"',
+  '      GET thehackernews.com ......... 200 OK',
+  '      GET bleepingcomputer.com ...... 200 OK',
+  '      GET securityweek.com .......... 200 OK',
+  '!      [+] story confirmed by 2 sources',
+  '[agy] step 2b no-repeat scan -> 0 conflicts in history',
+  '[agy] step 3  writing post   -> hook / body / question / #tags',
+  '      words: 187   hashtags: 4   source: attached',
+  '[agy] step 4  image gen      -> style: isometric 3D',
+  '      rendering ##############################  100%',
+  '!      [+] saved images\\'+today()+'.png  (1200x1200)',
+  '[agy] step 5  chrome.exe     -> https://www.linkedin.com/feed/',
+  '      session ............... authenticated',
+  '      click "Start a post" .. ok',
+  '      attach media .......... ok',
+  '      paste text ............ ok',
+  '      visibility ............ Anyone',
+  '!      [+] POST published',
+  '[agy] verify  -> /in/yogeshwaran-tl/recent-activity/all/ ... found',
+  '[agy] step 6  history        -> appended  status: "posted"',
+  '=== Run finished '+today()+' '+now()+' (exit 0) ===','']],
+ ['ping -n 3 linkedin.com',[
+  '','Pinging linkedin.com [13.107.42.14] with 32 bytes of data:',
+  'Reply from 13.107.42.14: bytes=32 time=38ms TTL=118',
+  'Reply from 13.107.42.14: bytes=32 time=36ms TTL=118',
+  'Reply from 13.107.42.14: bytes=32 time=37ms TTL=118','']],
+ ['tasklist /fi "imagename eq agy.exe"',[
+  '','Image Name                     PID Session Name        Session#    Mem Usage',
+  '========================= ======== ================ =========== ============',
+  'INFO: No tasks are running which match the specified criteria.','']],
+ ['echo [ OK ] agent sleeping until 06:00',['[ OK ] agent sleeping until 06:00','']],
+ ['cls',null]
+];
+let buf=[],curLine='';
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function render(){
+  const maxLines=Math.floor((innerHeight-28)/(15*1.35))+1;
+  if(buf.length>maxLines*3)buf=buf.slice(-maxLines*2);
+  const vis=buf.slice(-(maxLines-1));
+  T.innerHTML=vis.map(l=>{
+    if(l[0]==='!')return '<span class="hl">'+esc(l.slice(1))+'</span>';
+    if(l[0]==='?')return '<span class="wr">'+esc(l.slice(1))+'</span>';
+    return esc(l)}).join('\n')+'\n'+esc(curLine)+'<span class="cur"> </span>';
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function runTerm(){
+  buf=['Microsoft Windows [Version 10.0.26300]','(c) Microsoft Corporation. All rights reserved.',''];
+  while(true){
+    for(const [cmd,out] of SCRIPT()){
+      curLine=PROMPT; render(); await wait(500+Math.random()*500);
+      for(const ch of cmd){curLine+=ch;render();await wait(35+Math.random()*75)}   // typing
+      await wait(250);
+      buf.push(curLine); curLine='';
+      if(out===null){await wait(600);buf=[];render();continue}                    // cls
+      for(const l of out){buf.push(l);render();await wait(l.startsWith('      rendering')?600:60+Math.random()*160)} // running
+    }
+  }
+}
+runTerm();
+const lb=document.getElementById('livebtn');
+function toggleLive(force){const on=force!==undefined?force:!document.body.classList.contains('live');
+  document.body.classList.toggle('live',on);lb.textContent=on?'■ EXIT LIVE [Esc]':'▶ LIVE TERMINAL [F2]'}
+lb.addEventListener('click',()=>toggleLive());
+addEventListener('keydown',e=>{if(e.key==='F2'){e.preventDefault();toggleLive()}if(e.key==='Escape')toggleLive(false)});
 
 /* ---------- boot sequence ---------- */
 const boot=document.getElementById('boot'),bl=document.getElementById('bootlog');
